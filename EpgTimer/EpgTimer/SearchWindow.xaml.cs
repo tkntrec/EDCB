@@ -193,7 +193,7 @@ namespace EpgTimer
                 Settings.Instance.DefSearchKey = GetSearchKey();
                 SettingWindow.UpdatesInfo("検索/キーワード予約ダイアログの前回検索条件変更");
             }
-            StatusManager.StatusNotifySet(true, "検索を実行");
+            StatusManager.StatusNotifyAppend("検索を実行");
         }
         private void SearchPg(bool addSearchLog = false)
         {
@@ -208,7 +208,9 @@ namespace EpgTimer
                 EpgViewPeriod period = IsJumpPanelOpened ? SearchPeriod : ArcSearch ? prdef.DefPeriod : null;
 
                 if (period != null) period.StrictLoad = true;
+                var sw = System.Diagnostics.Stopwatch.StartNew();
                 var list = CommonManager.Instance.DB.SearchPg(key.IntoList(), period);
+                StatusManager.StatusNotifySet(true, "(取得時間:" + sw.ElapsedMilliseconds + "ms)");
                 dataList.AddRange(list.ToSearchList(period == null));
 
                 //起動直後用。実際には過去検索して無くても必要な場合があるが、あまり重要ではないので無視する。
