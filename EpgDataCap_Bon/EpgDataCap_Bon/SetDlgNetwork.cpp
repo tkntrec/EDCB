@@ -4,14 +4,14 @@
 #include "stdafx.h"
 #include "EpgDataCap_Bon.h"
 #include "SetDlgNetwork.h"
-
 #include "../../Common/PathUtil.h"
 #include "../../Common/StringUtil.h"
+#include <uxtheme.h>
 
 // CSetDlgNetwork ダイアログ
 
 CSetDlgNetwork::CSetDlgNetwork()
-	: m_hWnd(NULL)
+	: m_hWnd(nullptr)
 {
 
 }
@@ -24,7 +24,7 @@ BOOL CSetDlgNetwork::Create(LPCWSTR lpszTemplateName, HWND hWndParent, const APP
 {
 	udpSendList = setting.udpSendList;
 	tcpSendList = setting.tcpSendList;
-	return CreateDialogParam(GetModuleHandle(NULL), lpszTemplateName, hWndParent, DlgProc, (LPARAM)this) != NULL;
+	return CreateDialogParam(GetModuleHandle(nullptr), lpszTemplateName, hWndParent, DlgProc, (LPARAM)this) != nullptr;
 }
 
 
@@ -34,6 +34,8 @@ BOOL CSetDlgNetwork::Create(LPCWSTR lpszTemplateName, HWND hWndParent, const APP
 BOOL CSetDlgNetwork::OnInitDialog()
 {
 	// TODO:  ここに初期化を追加してください
+	EnableThemeDialogTexture(m_hWnd, ETDT_ENABLETAB);
+
 	fs_path appIniPath = GetModuleIniPath();
 	SetDlgItemInt(m_hWnd, IDC_EDIT_WAIT_SEC, GetPrivateProfileInt(L"SET", L"UDPWait", 4, appIniPath.c_str()), FALSE);
 	SetDlgItemInt(m_hWnd, IDC_EDIT_WAIT_PACKET, GetPrivateProfileInt(L"SET", L"UDPPacket", 128, appIniPath.c_str()), FALSE);
@@ -65,13 +67,13 @@ BOOL CSetDlgNetwork::OnInitDialog()
 
 void CSetDlgNetwork::SaveIni(void)
 {
-	if( m_hWnd == NULL ){
+	if( m_hWnd == nullptr ){
 		return;
 	}
 	fs_path appIniPath = GetModuleIniPath();
 
-	WritePrivateProfileInt( L"SET", L"UDPWait", GetDlgItemInt(m_hWnd, IDC_EDIT_WAIT_SEC, NULL, FALSE), appIniPath.c_str() );
-	WritePrivateProfileInt( L"SET", L"UDPPacket", GetDlgItemInt(m_hWnd, IDC_EDIT_WAIT_PACKET, NULL, FALSE), appIniPath.c_str() );
+	WritePrivateProfileInt( L"SET", L"UDPWait", GetDlgItemInt(m_hWnd, IDC_EDIT_WAIT_SEC, nullptr, FALSE), appIniPath.c_str() );
+	WritePrivateProfileInt( L"SET", L"UDPPacket", GetDlgItemInt(m_hWnd, IDC_EDIT_WAIT_PACKET, nullptr, FALSE), appIniPath.c_str() );
 
 	WritePrivateProfileInt( L"SET_UDP", L"Count", (int)udpSendList.size(), appIniPath.c_str() );
 	for( int i = 0; i < (int)udpSendList.size(); i++ ){
@@ -110,7 +112,7 @@ void CSetDlgNetwork::OnBnClickedButtonAddUdp()
 	// TODO: ここにコントロール通知ハンドラー コードを追加します。
 	WCHAR szIP[64] = {};
 	GetDlgItemText(m_hWnd, IDC_IPADDRESS_UDP, szIP, 63);
-	UINT udpPort = GetDlgItemInt(m_hWnd, IDC_EDIT_PORT_UDP, NULL, FALSE);
+	UINT udpPort = GetDlgItemInt(m_hWnd, IDC_EDIT_PORT_UDP, nullptr, FALSE);
 
 	NW_SEND_INFO item;
 	item.port = udpPort;
@@ -159,7 +161,7 @@ void CSetDlgNetwork::OnBnClickedButtonAddTcp()
 	// TODO: ここにコントロール通知ハンドラー コードを追加します。
 	WCHAR szIP[64] = {};
 	GetDlgItemText(m_hWnd, IDC_IPADDRESS_TCP, szIP, 63);
-	UINT tcpPort = GetDlgItemInt(m_hWnd, IDC_EDIT_PORT_TCP, NULL, FALSE);
+	UINT tcpPort = GetDlgItemInt(m_hWnd, IDC_EDIT_PORT_TCP, nullptr, FALSE);
 
 	NW_SEND_INFO item;
 	item.port = tcpPort;
@@ -227,7 +229,7 @@ void CSetDlgNetwork::OnBnClickedRadioTcp()
 INT_PTR CALLBACK CSetDlgNetwork::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	CSetDlgNetwork* pSys = (CSetDlgNetwork*)GetWindowLongPtr(hDlg, GWLP_USERDATA);
-	if( pSys == NULL && uMsg != WM_INITDIALOG ){
+	if( pSys == nullptr && uMsg != WM_INITDIALOG ){
 		return FALSE;
 	}
 	switch( uMsg ){
@@ -237,7 +239,7 @@ INT_PTR CALLBACK CSetDlgNetwork::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LP
 		pSys->m_hWnd = hDlg;
 		return pSys->OnInitDialog();
 	case WM_NCDESTROY:
-		pSys->m_hWnd = NULL;
+		pSys->m_hWnd = nullptr;
 		break;
 	case WM_COMMAND:
 		switch( LOWORD(wParam) ){

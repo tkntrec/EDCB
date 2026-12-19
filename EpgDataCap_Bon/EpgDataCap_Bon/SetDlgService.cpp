@@ -5,6 +5,7 @@
 #include "EpgDataCap_Bon.h"
 #include "SetDlgService.h"
 #include "../../BonCtrl/ChSetUtil.h"
+#include <uxtheme.h>
 
 static LPARAM ListView_GetItemParam(HWND hItem, int iItem, int iSubItem)
 {
@@ -21,7 +22,7 @@ static LPARAM ListView_GetItemParam(HWND hItem, int iItem, int iSubItem)
 // CSetDlgService ダイアログ
 
 CSetDlgService::CSetDlgService()
-	: m_hWnd(NULL)
+	: m_hWnd(nullptr)
 {
 
 }
@@ -32,7 +33,7 @@ CSetDlgService::~CSetDlgService()
 
 BOOL CSetDlgService::Create(LPCWSTR lpszTemplateName, HWND hWndParent)
 {
-	return CreateDialogParam(GetModuleHandle(NULL), lpszTemplateName, hWndParent, DlgProc, (LPARAM)this) != NULL;
+	return CreateDialogParam(GetModuleHandle(nullptr), lpszTemplateName, hWndParent, DlgProc, (LPARAM)this) != nullptr;
 }
 
 
@@ -73,6 +74,7 @@ void CSetDlgService::OnBnClickedButtonChkClear()
 BOOL CSetDlgService::OnInitDialog()
 {
 	// TODO:  ここに初期化を追加してください
+	EnableThemeDialogTexture(m_hWnd, ETDT_ENABLETAB);
 
 	//リストビューにチェックボックスと列をつくる
 	HWND hItem = GetDlgItem(IDC_LIST_SERVICE);
@@ -95,7 +97,7 @@ BOOL CSetDlgService::OnInitDialog()
 				FindBonFileName(findData.fileName, bonFileName);
 				bonFileName += L".dll";
 
-				if( chList.insert(std::make_pair(bonFileName, std::make_pair(CParseChText4(), false))).second ){
+				if( chList.emplace(bonFileName, std::make_pair(CParseChText4(), false)).second ){
 					chList[bonFileName].first.ParseText(fs_path(path).append(findData.fileName).c_str());
 					ComboBox_AddString(this->GetDlgItem(IDC_COMBO_BON), bonFileName.c_str());
 				}
@@ -142,7 +144,7 @@ void CSetDlgService::SynchronizeCheckState()
 			DWORD key = (DWORD)ListView_GetItemParam(GetDlgItem(IDC_LIST_SERVICE), i, 0);
 			BOOL useViewFlag = ListView_GetCheckState(GetDlgItem(IDC_LIST_SERVICE), i);
 			if( itr->second.first.GetMap().find(key)->second.useViewFlag != useViewFlag ){
-				itr->second.first.SetUseViewFlag(key, useViewFlag);
+				itr->second.first.SetUseViewFlag(key, useViewFlag != FALSE);
 				itr->second.second = true;
 			}
 		}
@@ -172,7 +174,7 @@ BOOL CSetDlgService::FindBonFileName(wstring src, wstring& dllName)
 
 void CSetDlgService::SaveIni()
 {
-	if( m_hWnd == NULL ){
+	if( m_hWnd == nullptr ){
 		return;
 	}
 
@@ -249,7 +251,7 @@ void CSetDlgService::OnLbnSelchangeListService()
 INT_PTR CALLBACK CSetDlgService::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	CSetDlgService* pSys = (CSetDlgService*)GetWindowLongPtr(hDlg, GWLP_USERDATA);
-	if( pSys == NULL && uMsg != WM_INITDIALOG ){
+	if( pSys == nullptr && uMsg != WM_INITDIALOG ){
 		return FALSE;
 	}
 	switch( uMsg ){
@@ -259,7 +261,7 @@ INT_PTR CALLBACK CSetDlgService::DlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LP
 		pSys->m_hWnd = hDlg;
 		return pSys->OnInitDialog();
 	case WM_NCDESTROY:
-		pSys->m_hWnd = NULL;
+		pSys->m_hWnd = nullptr;
 		break;
 	case WM_NOTIFY:
 		{

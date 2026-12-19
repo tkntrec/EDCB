@@ -32,7 +32,7 @@ void CCreatePATPacket::SetParam(
 	CreatePAT();
 }
 
-BOOL CCreatePATPacket::GetPacket(
+bool CCreatePATPacket::GetPacket(
 	BYTE** buff,
 	DWORD* buffSize
 )
@@ -52,9 +52,9 @@ BOOL CCreatePATPacket::GetPacket(
 		*buff = &this->packet[0];
 		*buffSize = (DWORD)this->packet.size();
 	}else{
-		return FALSE;
+		return false;
 	}
-	return TRUE;
+	return true;
 }
 
 void CCreatePATPacket::Clear()
@@ -85,7 +85,7 @@ void CCreatePATPacket::CreatePAT()
 	for( itr = this->PIDList.begin(); itr != this->PIDList.end(); itr++ ){
 		this->PSI[9+dwCreateSize] = (BYTE)((itr->second&0xFF00)>>8);
 		this->PSI[9+dwCreateSize+1] = (BYTE)(itr->second&0x00FF);
-		this->PSI[9+dwCreateSize+2] = (BYTE)((itr->first&0xFF00)>>8);
+		this->PSI[9+dwCreateSize+2] = (BYTE)(0xE0 | ((itr->first >> 8) & 0x1F));
 		this->PSI[9+dwCreateSize+3] = (BYTE)(itr->first&0x00FF);
 		dwCreateSize+=4;
 	}
